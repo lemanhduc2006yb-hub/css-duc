@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sinh viên</title>
+    <style>
+	/* --- Reset & Base Styles --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #333;
+}
+
+/* --- Header & Navigation --- */
+.header {
+    background-color: #1e3a8a;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.header-logo {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.header-nav {
+    display: flex;
+    list-style: none;
+    gap: 24px;
+}
+
+.header-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.header-nav a:hover {
+    color: white;
+}
+
+.header-user {
+    font-size: 14px;
+    color: #e2e8f0;
+}
+
+/* --- Main Layout Wrapper --- */
+.wrapper {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 54px);
+}
+
+/* --- Sidebar --- */
+.sidebar {
+    background-color: white;
+    padding: 20px 15px;
+    border-right: 1px solid #e2e8f0;
+}
+
+.sidebar-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #94a3b8;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    padding-left: 10px;
+}
+
+.sidebar-menu {
+    list-style: none;
+    margin-bottom: 20px;
+}
+
+.sidebar-menu li {
+    margin-bottom: 4px;
+}
+
+.sidebar-menu li a {
+    display: block;
+    padding: 10px 12px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    border-radius: 6px;
+}
+
+.sidebar-menu li a:hover {
+    background-color: #f1f5f9;
+    color: #1e3a8a;
+}
+
+.sidebar-menu li.active a {
+    background-color: #e0e7ff;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+
+/* --- Main Content Area --- */
+.main {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* --- Dashboard Stats Grid --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid #e2e8f0;
+}
+
+.stat-icon-box {
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+/* Đổ màu cho từng loại box đặc thù (SV, MH, LH, TN) */
+.stat-card:nth-child(1) .stat-icon-box { background-color: #eff6ff; color: #2563eb; }
+.stat-card:nth-child(2) .stat-icon-box { background-color: #f0fdf4; color: #16a34a; }
+.stat-card:nth-child(3) .stat-icon-box { background-color: #fefce8; color: #ca8a04; }
+.stat-card:nth-child(4) .stat-icon-box { background-color: #fff1f2; color: #e11d48; }
+
+.stat-label {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.stat-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 2px;
+}
+
+/* --- Quick Info Grid (Hoạt động & Thông báo) --- */
+.quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.quick-card {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.quick-card-title {
+    font-size: 13px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.quick-list {
+    list-style: none;
+}
+
+.quick-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+}
+
+.quick-list li:last-child {
+    border-bottom: none;
+}
+
+/* Các nhãn trạng thái (Badge) */
+.tag-green, .tag-orange, .tag-blue {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+.tag-blue { background-color: #eff6ff; color: #2563eb; }
+.tag-orange { background-color: #fff7ed; color: #ea580c; }
+.tag-green { background-color: #f0fdf4; color: #16a34a; }
+
+/* --- Data Split (Bảng & Form) --- */
+.data-split-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+.section-box {
+    background-color: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.section-header h2 {
+    font-size: 16px;
+    color: #1e293b;
+}
+
+.search-input {
+    padding: 6px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    width: 180px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    color: #64748b;
+    font-weight: 600;
+    padding: 12px 8px;
+    border-bottom: 2px solid #edf2f7;
+    text-transform: uppercase;
+    font-size: 11px;
+}
+
+td {
+    padding: 12px 8px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+}
+
+.status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    display: inline-block;
+}
+.status-active { background-color: #dcfce7; color: #15803d; }
+.status-warning { background-color: #fef9c3; color: #a16207; }
+.status-danger { background-color: #fee2e2; color: #b91c1c; }
+
+.btn-action {
+    background: none;
+    border: none;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+.btn-edit { color: #2563eb; background-color: #eff6ff; margin-right: 4px;}
+.btn-delete { color: #dc2626; background-color: #fef2f2; }
+
+/* Form Elements */
+.form-group-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    background-color: #f8fafc;
+}
+
+.radio-group {
+    display: flex;
+    gap: 16px;
+    margin-top: 6px;
+}
+
+.radio-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-reset { background-color: #f1f5f9; color: #475569; }
+.btn-submit { background-color: #1e3a8a; color: white; }
+
+/* --- Footer --- */
+.footer {
+    background-color: #0f172a;
+    color: #94a3b8;
+    padding: 40px 24px 20px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+    font-size: 13px;
+}
+
+.footer-col h4 {
+    color: white;
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.footer-col ul {
+    list-style: none;
+}
+
+.footer-col ul li {
+    margin-bottom: 8px;
+}
+
+.footer-col ul li a {
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.footer-col ul li a:hover {
+    color: white;
+}
+
+.footer-bottom {
+    grid-column: span 3;
+    border-top: 1px solid #1e293b;
+    padding-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+}
+
+
+</style>
+	
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-logo">UniManager</div>
+        <ul class="header-nav">
+            <li><a href="#">Trang chủ</a></li>
+            <li><a href="#">Sinh viên</a></li>
+            <li><a href="#">Môn học</a></li>
+            <li><a href="#">Báo cáo</a></li>
+        </ul>
+        <div class="header-user">Xin chào, Admin</div>
+    </header>
+
+    <div class="wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-title">Quản lý</div>
+            <ul class="sidebar-menu">
+                <li class="active"><a href="#">Danh sách SV</a></li>
+                <li><a href="#">Thêm sinh viên</a></li>
+                <li><a href="#">Môn học</a></li>
+                <li><a href="#">Điểm số</a></li>
+                <li><a href="#">Lớp học</a></li>
+            </ul>
+            
+            <div class="sidebar-title" style="margin-top: 20px;">Hệ thống</div>
+            <ul class="sidebar-menu">
+                <li><a href="#">Tài khoản</a></li>
+                <li><a href="#">Cài đặt</a></li>
+            </ul>
+        </aside>
+
+        <main class="main">
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-box">SV</div>
+                    <div>
+                        <p class="stat-label">Tổng sinh viên</p>
+                        <p class="stat-value">1,248</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box">MH</div>
+                    <div>
+                        <p class="stat-label">Môn học</p>
+                        <p class="stat-value">36</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box">LH</div>
+                    <div>
+                        <p class="stat-label">Lớp học</p>
+                        <p class="stat-value">24</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box">TN</div>
+                    <div>
+                        <p class="stat-label">Tốt nghiệp</p>
+                        <p class="stat-value">312</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-grid">
+                <div class="quick-card">
+                    <p class="quick-card-title">Hoạt động gần đây</p>
+                    <ul class="quick-list">
+                        <li>Nguyễn Văn An đăng ký môn <span class="tag-blue">Mới</span></li>
+                        <li>Lê Minh Châu cập nhật điểm <span class="tag-orange">Sửa</span></li>
+                        <li>Thêm lớp 69IT59 <span class="tag-green">Xong</span></li>
+                        <li>Trần Thị Bình nộp đơn <span class="tag-blue">Mới</span></li>
+                    </ul>
+                </div>
+
+                <div class="quick-card">
+                    <p class="quick-card-title">Thông báo hệ thống</p>
+                    <ul class="quick-list">
+                        <li style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                            <strong>Kết thúc đăng ký môn học</strong>
+                            <span style="color: #aaa; font-size: 12px;">Hạn: 15/06/2026</span>
+                        </li>
+                        <li style="border-top: 1px solid #f0f2f5; padding-top: 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
+                            <strong>Lịch thi học kỳ II</strong>
+                            <span style="color: #aaa; font-size: 12px;">Bắt đầu: 20/06/2026</span>
+                        </li>
+                        <li style="border-top: 1px solid #f0f2f5; padding-top: 10px; flex-direction: column; align-items: flex-start; gap: 2px;">
+                            <strong>Cập nhật phần mềm v2.4</strong>
+                            <span style="color: #aaa; font-size: 12px;">Hôm nay, 08:30</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="data-split-grid">
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>Danh sách sinh viên</h2>
+                        <input type="text" class="search-input" placeholder="Tìm kiếm...">
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>MSSV</th>
+                                <th>Họ và tên</th>
+                                <th>Lớp</th>
+                                <th>GPA</th>
+                                <th>Trạng thái</th>
+                                <th>Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>21IT001</td>
+                                <td>Nguyễn Văn An</td>
+                                <td>69IT56</td>
+                                <td>3.6</td>
+                                <td><span class="status status-active">Đang học</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit">Sửa</button>
+                                    <button class="btn-action btn-delete">Xóa</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>21IT002</td>
+                                <td>Trần Thị Bình</td>
+                                <td>69IT56</td>
+                                <td>3.8</td>
+                                <td><span class="status status-active">Đang học</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit">Sửa</button>
+                                    <button class="btn-action btn-delete">Xóa</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>21IT003</td>
+                                <td>Lê Minh Châu</td>
+                                <td>69IT57</td>
+                                <td>2.9</td>
+                                <td><span class="status status-warning">Cảnh báo</span></td>
+                                <td>
+                                    <button class="btn-action btn-edit">Sửa</button>
+                                    <button class="btn-action btn-delete">Xóa</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="section-box">
+                    <div class="section-header">
+                        <h2>Thêm sinh viên mới</h2>
+                    </div>
+                    <form>
+                        <div class="form-group">
+                            <label>MSSV</label>
+                            <input type="text" class="form-control" placeholder="VD: 21IT007">
+                        </div>
+                        <div class="form-group-row">
+                            <div>
+                                <label>Họ</label>
+                                <input type="text" class="form-control" placeholder="Nguyễn">
+                            </div>
+                            <div>
+                                <label>Tên</label>
+                                <input type="text" class="form-control" placeholder="Văn A">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" class="form-control" placeholder="sv@student.edu.vn">
+                        </div>
+                        <div class="form-group-row">
+                            <div>
+                                <label>Lớp</label>
+                                <select class="form-control">
+                                    <option>-- Chọn lớp --</option>
+                                    <option>69IT56</option>
+                                    <option>69IT57</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Ngày sinh</label>
+                                <input type="date" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Giới tính</label>
+                            <div class="radio-group">
+                                <label class="radio-label"><input type="radio" name="gender" checked> Nam</label>
+                                <label class="radio-label"><input type="radio" name="gender"> Nữ</label>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-reset">Đặt lại</button>
+                            <button type="submit" class="btn btn-submit">Lưu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-col">
+            <h4>UniManager</h4>
+            <p>Hệ thống quản lý sinh viên</p>
+        </div>
+        <div class="footer-col">
+            <h4>Liên kết</h4>
+            <ul>
+                <li><a href="#">Trang chủ</a></li>
+                <li><a href="#">Sinh viên</a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4>Hỗ trợ</h4>
+            <ul>
+                <li><a href="#">Báo lỗi</a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 UniManager. All rights reserved.</span>
+            <span>Phiên bản 2.4.0</span>
+        </div>
+    </footer>
+
+</body>
+</html>
